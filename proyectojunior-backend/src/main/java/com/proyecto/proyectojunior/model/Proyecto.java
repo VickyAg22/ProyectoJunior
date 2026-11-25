@@ -67,6 +67,10 @@ public class Proyecto {
     @OneToMany(mappedBy = "proyecto", cascade = CascadeType.REMOVE)
     private Set<Tarea> tareas = new HashSet<>();
 
+    //Borrado en cascada para eliminar archivos asociados al proyecto cuando se elimina el proyecto
+    @OneToMany(mappedBy = "proyecto", cascade = CascadeType.REMOVE)
+    private Set<Archivo> archivos = new HashSet<>();
+
     // Registra la fecha y hora de creación automáticamente al insertar
     @PrePersist
     private void registrarFechaCreacion() {

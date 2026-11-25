@@ -8,34 +8,39 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
-@Table(name = "tareas",
-       uniqueConstraints = @UniqueConstraint(columnNames = {"id_proyecto", "nombre_tarea"}))
+@Table(name = "comentarios")
 @Getter
 @Setter
-public class Tarea {
+public class Comentario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nombre_tarea", nullable = false, length = 100)
-    private String nombreTarea;
-
     @Column(nullable = false, length = 1000)
     private String descripcion;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_proyecto", nullable = false, updatable = false)
-    private Proyecto proyecto;
+    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    private LocalDateTime fechaCreacion;
 
-    // Responsable de la tarea: puede ser nulo mientras no esté asignada
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_usuario")
-    private Usuario responsable;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_tarea", nullable = false, updatable = false)
+    private Tarea tarea;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_creador", nullable = false, updatable = false)
+    private Usuario creador;
+
+    @PrePersist
+    private void registrarFechaCreacion() {
+        fechaCreacion = LocalDateTime.now();
+    }
 }
