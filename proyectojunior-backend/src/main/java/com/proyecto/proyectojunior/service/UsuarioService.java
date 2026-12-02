@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.proyecto.proyectojunior.exception.RecursoNoEncontradoException;
+
 @Service
 public class UsuarioService {
 
@@ -36,5 +38,11 @@ public class UsuarioService {
 
         Usuario guardado = usuarioRepository.save(usuario);
         return new UsuarioResponse(guardado.getId(), guardado.getNombreUsuario(), guardado.getEmail());
+    }
+    // método para obtener un usuario por su nombre de usuario, lanzando una excepción si no se encuentra
+    @Transactional(readOnly = true)
+    public Usuario obtenerPorNombreUsuario(String nombreUsuario) {
+        return usuarioRepository.findByNombreUsuarioIgnoreCase(nombreUsuario)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
     }
 }
