@@ -60,4 +60,13 @@ public class AccesoProyectoService {
         }
         return acceso.proyecto();
     }
+
+    // PER-12: solo el administrador y los colaboradores pueden interactuar con el proyecto
+    public ProyectoConRol obtenerComoMiembro(Long idProyecto, Usuario usuario) {
+        ProyectoConRol acceso = obtenerVisible(idProyecto, usuario);
+        if (acceso.rol() == RolEnProyecto.EXTERNO) {
+            throw new AccesoDenegadoException("No sos miembro de este proyecto");
+        }
+        return acceso;
+    }
 }
