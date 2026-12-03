@@ -11,17 +11,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.proyecto.proyectojunior.exception.RecursoNoEncontradoException;
 
+import java.util.List;
+
+// Servicio para manejar la lógica de negocio relacionada con los usuarios
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-
+    // Constructor para inyectar las dependencias necesarias
     public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
     }
-
+    // Método para registrar un nuevo usuario, verificando que el nombre de usuario y el email no existan previamente
     @Transactional
     public UsuarioResponse registrar(RegistroRequest request) {
         if (usuarioRepository.existsByNombreUsuarioIgnoreCase(request.nombreUsuario())) {
@@ -44,5 +47,19 @@ public class UsuarioService {
     public Usuario obtenerPorNombreUsuario(String nombreUsuario) {
         return usuarioRepository.findByNombreUsuarioIgnoreCase(nombreUsuario)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+    }
+
+    // PER-19: el buscador devuelve solo nombres de usuario, nunca el email
+    @Transactional(readOnly = true)
+    public List<String> buscarNombres(String texto) {
+        String consulta = texto == null ? "" : texto.trim();
+        if (consulta.length() < 2) {
+            return List.of();
+        }
+        return usuarioRepository
+                .findTop10ByNombreUsuarioContainingIgnoreCaseOrderByNombreUsuarioAsc(consulta)
+                .stream()
+                .map(Usuario::getNombreUsuario)
+                .toList();
     }
 }
