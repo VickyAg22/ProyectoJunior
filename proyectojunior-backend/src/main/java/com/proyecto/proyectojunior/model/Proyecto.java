@@ -22,6 +22,10 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+//Borrado en cascada
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
+
 @Entity
 @Table(name = "proyectos",
        uniqueConstraints = @UniqueConstraint(columnNames = {"id_creador", "nombre_proyecto"}))
@@ -59,6 +63,13 @@ public class Proyecto {
                joinColumns = @JoinColumn(name = "id_proyecto"),
                inverseJoinColumns = @JoinColumn(name = "id_usuario"))
     private Set<Usuario> colaboradores = new HashSet<>();
+    //Borrado en cascada para eliminar tareas asociadas al proyecto cuando se elimina el proyecto
+    @OneToMany(mappedBy = "proyecto", cascade = CascadeType.REMOVE)
+    private Set<Tarea> tareas = new HashSet<>();
+
+    //Borrado en cascada para eliminar archivos asociados al proyecto cuando se elimina el proyecto
+    @OneToMany(mappedBy = "proyecto", cascade = CascadeType.REMOVE)
+    private Set<Archivo> archivos = new HashSet<>();
 
     // Registra la fecha y hora de creación automáticamente al insertar
     @PrePersist
