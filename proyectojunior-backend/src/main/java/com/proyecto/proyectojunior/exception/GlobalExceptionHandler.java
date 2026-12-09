@@ -13,6 +13,8 @@ import java.util.Map;
 
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -55,5 +57,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> manejarFormatoInvalido(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse("El formato de los datos enviados no es válido", Map.of()));
+    }
+    // Manejo de la excepción personalizada para solicitudes inválidas
+    @ExceptionHandler(SolicitudInvalidaException.class)
+    public ResponseEntity<ErrorResponse> manejarSolicitudInvalida(SolicitudInvalidaException ex) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(ex.getMessage(), Map.of()));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> manejarArchivoGrande(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(413)
+                .body(new ErrorResponse("El archivo supera el tamaño máximo permitido (10 MB)", Map.of()));
     }
 }

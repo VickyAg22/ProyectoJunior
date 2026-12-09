@@ -26,17 +26,20 @@ public class TareaService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
     private final AccesoProyectoService accesoProyectoService;
+    private final ArchivoService archivoService;
 
     public TareaService(TareaRepository tareaRepository,
                         ProyectoRepository proyectoRepository,
                         UsuarioRepository usuarioRepository,
                         UsuarioService usuarioService,
-                        AccesoProyectoService accesoProyectoService) {
+                        AccesoProyectoService accesoProyectoService,
+                        ArchivoService archivoService) {
         this.tareaRepository = tareaRepository;
         this.proyectoRepository = proyectoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.accesoProyectoService = accesoProyectoService;
+        this.archivoService = archivoService;
     }
 
     @Transactional
@@ -96,6 +99,7 @@ public class TareaService {
         Usuario usuario = usuarioService.obtenerPorNombreUsuario(nombreAutenticado);
         Proyecto proyecto = accesoProyectoService.obtenerComoAdministrador(idProyecto, usuario);
         Tarea tarea = buscarTarea(idTarea, proyecto);
+        archivoService.programarBorradoDeTarea(tarea.getId());
         tareaRepository.delete(tarea);
     }
 

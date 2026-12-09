@@ -23,13 +23,16 @@ public class ProyectoService {
     private final ProyectoRepository proyectoRepository;
     private final UsuarioService usuarioService;
     private final AccesoProyectoService accesoProyectoService;
+    private final ArchivoService archivoService;
 
     public ProyectoService(ProyectoRepository proyectoRepository,
                            UsuarioService usuarioService,
-                           AccesoProyectoService accesoProyectoService) {
+                           AccesoProyectoService accesoProyectoService,
+                           ArchivoService archivoService) {
         this.proyectoRepository = proyectoRepository;
         this.usuarioService = usuarioService;
         this.accesoProyectoService = accesoProyectoService;
+        this.archivoService = archivoService;
     }
 
     @Transactional
@@ -103,6 +106,7 @@ public class ProyectoService {
     public void eliminar(String nombreUsuarioAutenticado, Long idProyecto) {
         Usuario usuario = usuarioService.obtenerPorNombreUsuario(nombreUsuarioAutenticado);
         Proyecto proyecto = accesoProyectoService.obtenerComoAdministrador(idProyecto, usuario);
+        archivoService.programarBorradoDeProyecto(proyecto.getId());
         proyectoRepository.delete(proyecto);
     }
 }
