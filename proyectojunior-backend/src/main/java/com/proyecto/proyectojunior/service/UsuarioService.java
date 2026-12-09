@@ -62,4 +62,10 @@ public class UsuarioService {
                 .map(Usuario::getNombreUsuario)
                 .toList();
     }
+    // Método para obtener la información del usuario actual por su nombre de usuario, devolviendo un objeto UsuarioResponse
+    @Transactional(readOnly = true)
+    public UsuarioResponse obtenerActual(String nombreUsuario) {
+        Usuario usuario = obtenerPorNombreUsuario(nombreUsuario);
+        return new UsuarioResponse(usuario.getId(), usuario.getNombreUsuario(), usuario.getEmail());
+    }
 }
