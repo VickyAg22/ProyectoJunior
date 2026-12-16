@@ -14,16 +14,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { api, ErrorApi } from "@/lib/api";
-import { validarContrasena, validarEmail, validarNombreUsuario } from "@/lib/validaciones";
+import { Label } from "@/components/ui/label";
+import { ErrorApi } from "@/lib/api";
+import { useSesion } from "@/context/sesion";
 
-type Errores = Partial<Record<"nombreUsuario" | "email" | "contrasena", string>>;
+type Errores = Partial<Record<"nombreUsuario" | "contrasena", string>>;
 
-export default function PaginaRegistro() {
+export default function PaginaLogin() {
   const router = useRouter();
+  const { iniciarSesion } = useSesion();
   const [nombreUsuario, setNombreUsuario] = useState("");
-  const [email, setEmail] = useState("");
   const [contrasena, setContrasena] = useState("");
+  const [recordarme, setRecordarme] = useState(false);
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
 
@@ -31,9 +33,8 @@ export default function PaginaRegistro() {
     evento.preventDefault();
 
     const erroresLocales: Errores = {
-      nombreUsuario: validarNombreUsuario(nombreUsuario) ?? undefined,
-      email: validarEmail(email) ?? undefined,
-      contrasena: validarContrasena(contrasena) ?? undefined,
+      nombreUsuario: nombreUsuario.trim() ? undefined : "Ingresá tu nombre de usuario",
+      contrasena: contrasena ? undefined : "Ingresá tu contraseña",
     };
     if (Object.values(erroresLocales).some(Boolean)) {
       setErrores(erroresLocales);
@@ -43,23 +44,13 @@ export default function PaginaRegistro() {
     setErrores({});
     setEnviando(true);
     try {
-      await api.registrar({ nombreUsuario, email, contrasena });
-      toast.success("Cuenta creada. Ya podés iniciar sesión");
-      router.push("/login");
-    } catch (error) {
-      if (!(error instanceof ErrorApi)) {
-        toast.error("No se pudo crear la cuenta. Intentá de nuevo");
-      } else if (error.estado === 409) {
-        // El backend responde "Nombre de usuario existente" o "El email ya está registrado"
-        if (error.message.toLowerCase().includes("email")) {
-          setErrores({ email: error.message });
-        } else {
-          setErrores({ nombreUsuario: error.message });
-        }
-      } else if (error.estado === 400) {
-        setErrores(error.detalles as Errores);
-      } else {
+  await iniciarSesion(nombreUsuario.trim(), contrasena, recordarme);    } catch (error) {
+      if (error instanceof ErrorApi && error.estado === 401) {
+        toast.error("Usuario o contraseña incorrectos");
+      } else if (error instanceof ErrorApi) {
         toast.error(error.message);
+      } else {
+        toast.error("No se pudo iniciar sesión. Intentá de nuevo");
       }
     } finally {
       setEnviando(false);
@@ -69,8 +60,8 @@ export default function PaginaRegistro() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Crear cuenta</CardTitle>
-        <CardDescription>Registrate para gestionar tus proyectos y tareas</CardDescription>
+        <CardTitle>Iniciar sesión</CardTitle>
+        <CardDescription>Ingresá para ver tus proyectos y tareas</CardDescription>
       </CardHeader>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
         <CardContent className="space-y-4">
@@ -83,33 +74,33 @@ export default function PaginaRegistro() {
             autoComplete="username"
           />
           <CampoFormulario
-            id="email"
-            etiqueta="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={errores.email}
-            autoComplete="email"
-          />
-          <CampoFormulario
             id="contrasena"
             etiqueta="Contraseña"
             type="password"
             value={contrasena}
             onChange={(e) => setContrasena(e.target.value)}
             error={errores.contrasena}
-            ayuda="Mínimo 6 caracteres, con un número, una mayúscula y un carácter especial"
-            autoComplete="new-password"
+            autoComplete="current-password"
           />
+          <div className="flex items-center gap-2">
+            <input
+              id="recordarme"
+              type="checkbox"
+              checked={recordarme}
+              onChange={(e) => setRecordarme(e.target.checked)}
+              className="size-4"
+            />
+            <Label htmlFor="recordarme">Recordarme en este dispositivo</Label>
+          </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-3">
           <Button type="submit" className="w-full" disabled={enviando}>
-            {enviando ? "Creando cuenta..." : "Crear cuenta"}
+            {enviando ? "Ingresando..." : "Iniciar sesión"}
           </Button>
           <p className="text-sm text-muted-foreground">
-            ¿Ya tenés cuenta?{" "}
-            <Link href="/login" className="underline">
-              Iniciar sesión
+            ¿No tenés cuenta?{" "}
+            <Link href="/registro" className="underline">
+              Crear cuenta
             </Link>
           </p>
         </CardFooter>
